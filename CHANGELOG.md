@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -127,6 +131,18 @@ Partial code published for continued development. Known issues: STATUS.md.
 - backend/app/api/installations.py: Added lockfile update logic after installation
 - backend/app/core/lockfile.py: New utility module for skills-lock.json management
 
+
+## [1.7.0] - 2026-12-02
+
+### Added
+- Test suite: tests/test_installations.py with 7 tests covering installation API endpoints
+- Skills-lock.json hash verification on installation/reactivation
+
+### Fixed
+- backend/app/api/installations.py: Added missing `import os` to fix NameError
+- tests/test_installations.py: New test file for installation API endpoints
+
+---
 ## [1.6.0] - 2026-11-27
 
 ### Added
