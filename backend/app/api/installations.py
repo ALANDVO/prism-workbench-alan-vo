@@ -129,9 +129,26 @@ async def create_installation(
     await session.commit()
     await session.refresh(installation)
 
-    # Update lockfile with installation entry
+    # Update lockfile with installation entry (with hash verification)
+    # Read existing lockfile and check if hash needs updating
     lock_data = read_lockfile(os.path.expanduser("~"))
-    lock_data = update_lockfile_for_installation(lock_data, installation, skill)
+    lock_key = f"{installation.user_id}:{installation.skill_id}:{installation.scope.value}"
+    
+    # Check if there's an existing entry for this installation
+    existing_entry = lock_data.get(lock_key)
+    if existing_entry:
+        # Verify hash: if skill has been updated, update the installed hash
+        current_hash = skill.skill_folder_hash or ""
+        if existing_entry.get("installed_hash") != current_hash:
+            # Skill has been modified since installation; update the hash
+            existing_entry["installed_hash"] = current_hash
+            existing_entry["installed_at"] = installation.installed_at.isoformat() if installation.installed_at else None
+            existing_entry["updated_at"] = str(installation.updated_at) if installation.updated_at else None
+            lock_data[lock_key] = existing_entry
+    else:
+        # New entry - add it
+        lock_data = update_lockfile_for_installation(lock_data, installation, skill)
+    
     write_lockfile(lock_data, os.path.expanduser("~"))
 
     return InstallationResponse.from_model(installation)
