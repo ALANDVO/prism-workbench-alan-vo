@@ -110,6 +110,20 @@ async def create_installation(
             existing.updated_at = datetime.now(timezone.utc)
             await session.commit()
             await session.refresh(existing)
+            # Update lockfile with reactivated installation entry
+            lock_data = read_lockfile(os.path.expanduser("~"))
+            lock_key = f"{existing.user_id}:{existing.skill_id}:{existing.scope.value}"
+            existing_entry = lock_data.get(lock_key)
+            if existing_entry:
+                current_hash = skill.skill_folder_hash or ""
+                if existing_entry.get("installed_hash") != current_hash:
+                    existing_entry["installed_hash"] = current_hash
+                    existing_entry["installed_at"] = existing.installed_at.isoformat() if existing.installed_at else None
+                    existing_entry["updated_at"] = str(existing.updated_at) if existing.updated_at else None
+                    lock_data[lock_key] = existing_entry
+            else:
+                lock_data = update_lockfile_for_installation(lock_data, existing, skill)
+            write_lockfile(lock_data, os.path.expanduser("~"))
             return InstallationResponse.from_model(existing)
 
     # Create new installation
