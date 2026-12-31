@@ -85,3 +85,44 @@ class TestInstallationsAPI:
         uninstalled = [i for i in items if i["id"] == installation_id]
         if uninstalled:
             assert uninstalled[0]["is_active"] is False
+
+    @pytest.mark.asyncio
+    async def test_create_installation_reactivation(self, client, demo_user_headers, async_session, test_skill):
+        """POST /api/installations reactivates a previously uninstalled skill."""
+        # First create an installation
+        response = client.post(
+            "/api/installations",
+            json={"skill_id": test_skill.id},
+            headers=demo_user_headers,
+        )
+        assert response.status_code == 201
+        installation_id = response.json()["id"]
+
+        # Uninstall the skill
+        response = client.delete(
+            f"/api/installations/{installation_id}",
+            headers=demo_user_headers,
+        )
+        assert response.status_code == 204
+
+        # Verify it's inactive
+        response = client.get("/api/installations", headers=demo_user_headers)
+        assert response.status_code == 200
+        data = response.json()
+        items = data["items"]
+        uninstalled = [i for i in items if i["id"] == installation_id]
+        assert len(uninstalled) == 1
+        assert uninstalled[0]["is_active"] is False
+
+        # Re-install the skill (this should reactivate the existing installation)
+        response = client.post(
+            "/api/installations",
+            json={"skill_id": test_skill.id},
+            headers=demo_user_headers,
+        )
+        assert response.status_code == 201
+        data = response.json()
+        # The installation should now be active again
+        assert data["is_active"] is True
+        # The installed_hash should be present
+        assert data["installed_hash"] == (test_skill.skill_folder_hash or "")
