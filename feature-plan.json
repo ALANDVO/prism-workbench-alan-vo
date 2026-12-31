@@ -107,7 +107,9 @@
         "backend/app/main.py",
         "frontend/src/components/SkillCard.tsx"
       ],
-      "tests": []
+      "tests": [
+        "backend/tests/test_installations.py"
+      ]
     }
   ]
 }

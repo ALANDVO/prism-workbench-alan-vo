@@ -61,6 +61,8 @@ Acceptance:
 
 Implementation: `backend/app/api/installations.py`, `backend/app/api/__init__.py`, `backend/app/main.py`, `frontend/src/components/SkillCard.tsx`
 
+Tests: `backend/tests/test_installations.py`
+
 ---
 
 Alan Vo · [alanvo.net](https://alanvo.net) · [X: @alanvoasi](https://x.com/alanvoasi)
